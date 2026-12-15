@@ -50,6 +50,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -184,6 +185,11 @@ private fun BookmarksGrid(
                 .fillMaxSize()
                 .testTag("bookmarks:feed"),
         ) {
+            if (feedState is Success) {
+                item(span = StaggeredGridItemSpan.FullLine, contentType = "savedCountHeader") {
+                    SavedCountHeader(savedCount = feedState.feed.size)
+                }
+            }
             newsFeed(
                 feedState = feedState,
                 onNewsResourcesCheckedChanged = { id, _ -> removeFromBookmarks(id) },
@@ -214,6 +220,28 @@ private fun BookmarksGrid(
             ),
         )
     }
+}
+
+/**
+ * Summarizes how many updates the user has saved, giving them a sense of their reading backlog.
+ */
+@Composable
+private fun SavedCountHeader(
+    savedCount: Int,
+    modifier: Modifier = Modifier,
+) {
+    Text(
+        text = pluralStringResource(
+            id = R.plurals.feature_bookmarks_api_saved_count,
+            count = savedCount,
+            savedCount,
+        ),
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold,
+        modifier = modifier
+            .fillMaxWidth()
+            .testTag("bookmarks:savedCount"),
+    )
 }
 
 @Composable
