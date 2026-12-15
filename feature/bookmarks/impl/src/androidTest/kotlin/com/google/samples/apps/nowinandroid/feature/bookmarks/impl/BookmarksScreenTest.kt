@@ -110,6 +110,31 @@ class BookmarksScreenTest {
     }
 
     @Test
+    fun feed_whenHasBookmarks_showsSavedCount() {
+        val bookmarks = userNewsResourcesTestData.take(2)
+
+        composeTestRule.setContent {
+            BookmarksScreen(
+                feedState = NewsFeedUiState.Success(bookmarks),
+                onShowSnackbar = { _, _ -> false },
+                removeFromBookmarks = {},
+                onTopicClick = {},
+                onNewsResourceViewed = {},
+            )
+        }
+
+        composeTestRule
+            .onNodeWithText(
+                composeTestRule.activity.resources.getQuantityString(
+                    R.plurals.feature_bookmarks_api_saved_count,
+                    bookmarks.size,
+                    bookmarks.size,
+                ),
+            )
+            .assertExists()
+    }
+
+    @Test
     fun feed_whenRemovingBookmark_removesBookmark() {
         var removeFromBookmarksCalled = false
 
